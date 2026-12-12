@@ -8,10 +8,11 @@ import os
 import re
 from pathlib import Path
 from typing import Optional, Tuple
+from urllib.parse import urlsplit
 
 
 # Edit these values before running the script.
-CHANNEL = "museabera1"
+CHANNEL = "Bekimusic3"
 ALLOWED_EXTENSIONS = {"sty", "rgt", "pad"}
 OUTPUT_DIR = Path(__file__).resolve().parent / "downloads"
 SESSION_PATH = Path(__file__).resolve().parent / "telegram_session"
@@ -43,11 +44,30 @@ def is_allowed_file(file_info: object) -> bool:
     return bool(extension) and extension in allowed_extensions
 
 
-def get_destination_directory(extension: str) -> Path:
+def get_channel_folder_name(channel: str) -> str:
+    channel_identifier = channel.strip()
+    if "://" in channel_identifier:
+        path_parts = [
+            part for part in urlsplit(channel_identifier).path.split("/") if part
+        ]
+        if path_parts and path_parts[0].lower() == "s":
+            path_parts = path_parts[1:]
+        channel_identifier = path_parts[0] if path_parts else ""
+
+    channel_identifier = channel_identifier.lstrip("@")
+    channel_identifier = re.sub(
+        r'[<>:"/\\|?*\x00-\x1f]', "_", channel_identifier
+    ).strip(" .")
+    if not channel_identifier:
+        raise ValueError("A channel name is required for its destination folder.")
+    return channel_identifier
+
+
+def get_destination_directory(channel: str, extension: str) -> Path:
     normalized_extension = _normalized_extension(extension)
     if not normalized_extension:
         raise ValueError("A file extension is required for its destination folder.")
-    return OUTPUT_DIR / normalized_extension
+    return OUTPUT_DIR / get_channel_folder_name(channel) / normalized_extension
 
 
 def make_destination_name(message_id: int, file_info: object, extension: str) -> str:
@@ -109,7 +129,7 @@ async def download_channel_media() -> None:
                 continue
 
             extension = get_file_extension(file_info)
-            destination_dir = get_destination_directory(extension)
+            destination_dir = get_destination_directory(CHANNEL, extension)
             destination_dir.mkdir(parents=True, exist_ok=True)
             destination = destination_dir / make_destination_name(
                 message.id, file_info, extension

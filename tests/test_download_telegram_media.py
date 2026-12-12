@@ -21,9 +21,16 @@ class DownloadTelegramMediaTests(unittest.TestCase):
             self.assertTrue(downloader.is_allowed_file(file_info))
 
     def test_destination_directory_uses_normalized_extension(self) -> None:
-        destination = downloader.get_destination_directory("STY")
+        destination = downloader.get_destination_directory("natukiy2", "STY")
 
-        self.assertEqual(destination, downloader.OUTPUT_DIR / "sty")
+        self.assertEqual(destination, downloader.OUTPUT_DIR / "natukiy2" / "sty")
+
+    def test_channel_folder_name_uses_public_username_from_link(self) -> None:
+        folder_name = downloader.get_channel_folder_name(
+            "https://t.me/s/natukiy2"
+        )
+
+        self.assertEqual(folder_name, "natukiy2")
 
     def test_destination_name_uses_only_the_safe_basename(self) -> None:
         file_info = SimpleNamespace(name=r"..\..\folder\song.mp3", ext=".mp3")

@@ -25,6 +25,8 @@ python .\download_telegram_media.py
 
 On the first run, Telethon may ask you to sign in and enter Telegram's
 verification code. It saves the authorization in `telegram_session.session`;
-keep that file private. Matching files are saved in extension-named
-subfolders of `downloads\` (for example, `downloads\sty\`). The script skips
-destination files that already exist, so it can be run again to resume.
+keep that file private. Matching files are saved under a folder named after
+the channel, then grouped into extension-named subfolders (for example,
+`downloads\natukiy2\sty\`). When `CHANNEL` is a public Telegram link, the
+channel username is used for the folder name. The script skips destination
+files that already exist, so it can be run again to resume.
