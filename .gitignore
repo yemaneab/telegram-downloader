@@ -1,0 +1,4 @@
+downloads/
+telegram_session.session
+__pycache__/
+.venv/
